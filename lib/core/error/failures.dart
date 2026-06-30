@@ -1,36 +1,25 @@
 import 'package:equatable/equatable.dart';
 
-/// High-level failures - used in BLoCs via Either pattern
+/// High-level failures - used in BLoCs via Either pattern.
 abstract class Failure extends Equatable {
-  final String message;
   const Failure(this.message);
+
+  final String message;
 
   @override
   List<Object?> get props => [message];
 }
 
-class ServerFailure extends Failure {
-  final int? statusCode;
-
-  const ServerFailure({
-    String message = 'Server error occurred',
-    this.statusCode,
-  }) : super(message);
-
-  @override
-  List<Object?> get props => [message, statusCode];
+class DatabaseFailure extends Failure {
+  const DatabaseFailure({String message = 'Database error occurred'})
+      : super(message);
 }
 
-class CacheFailure extends Failure {
-  const CacheFailure({String message = 'Cache error'}) : super(message);
-}
-
-class NetworkFailure extends Failure {
-  const NetworkFailure({String message = 'No internet connection'})
-    : super(message);
+class RecordNotFoundFailure extends DatabaseFailure {
+  const RecordNotFoundFailure({super.message = 'Record not found'});
 }
 
 class ValidationFailure extends Failure {
   const ValidationFailure({String message = 'Validation error'})
-    : super(message);
+      : super(message);
 }

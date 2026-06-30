@@ -67,7 +67,7 @@ class AppDatabase {
         transaction_date TEXT NOT NULL,
         note TEXT,
         created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
       )
     ''');
 
