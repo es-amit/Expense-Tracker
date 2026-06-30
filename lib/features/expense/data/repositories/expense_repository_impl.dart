@@ -8,14 +8,20 @@ import '../datasources/expense_local_data_source.dart';
 
 class ExpenseRepositoryImpl implements ExpenseRepository {
   const ExpenseRepositoryImpl({required ExpenseLocalDataSource dataSource})
-      : _dataSource = dataSource;
+    : _dataSource = dataSource;
 
   final ExpenseLocalDataSource _dataSource;
 
   @override
-  Future<Either<Failure, List<ExpenseEntity>>> getAllExpenses() async {
+  Future<Either<Failure, List<ExpenseEntity>>> getExpenses({
+    required int offset,
+    required int limit,
+  }) async {
     try {
-      final expenses = await _dataSource.getAllExpenses();
+      final expenses = await _dataSource.getExpenses(
+        offset: offset,
+        limit: limit,
+      );
       return Right(expenses);
     } on DatabaseQueryException catch (e) {
       return Left(DatabaseFailure(message: e.message));
@@ -24,7 +30,8 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
 
   @override
   Future<Either<Failure, ExpenseEntity>> addExpense(
-      ExpenseEntity expense) async {
+    ExpenseEntity expense,
+  ) async {
     try {
       final model = await _dataSource.insertExpense(expense);
       return Right(model);
@@ -35,7 +42,8 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
 
   @override
   Future<Either<Failure, ExpenseEntity>> updateExpense(
-      ExpenseEntity expense) async {
+    ExpenseEntity expense,
+  ) async {
     try {
       final model = await _dataSource.updateExpense(expense);
       return Right(model);

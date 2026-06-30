@@ -9,6 +9,10 @@ class ExpenseState extends Equatable {
 
   const ExpenseState({required this.expensesResponse, this.actionResponse});
 
+  ExpenseState.initial()
+    : expensesResponse = .completed(null),
+      actionResponse = null;
+
   ExpenseState copyWith({
     ApiResponse<List<ExpenseEntity>>? expensesResponse,
     ApiResponse<void>? actionResponse,
@@ -21,8 +25,6 @@ class ExpenseState extends Equatable {
           : actionResponse ?? this.actionResponse,
     );
   }
-
-  ExpenseState.initial() : expensesResponse = .loading(), actionResponse = null;
 
   @override
   List<Object?> get props => [expensesResponse, actionResponse];

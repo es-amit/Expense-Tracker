@@ -10,7 +10,8 @@ abstract class ExpenseEvent extends Equatable {
 }
 
 class LoadExpenses extends ExpenseEvent {
-  const LoadExpenses();
+  final bool refresh;
+  const LoadExpenses({this.refresh = false});
 }
 
 class AddExpenseEvent extends ExpenseEvent {

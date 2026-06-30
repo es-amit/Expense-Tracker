@@ -1,6 +1,6 @@
+import 'package:expense_tracker/features/expense/domain/entities/expense_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/usecase/usecase.dart';
 import '../../domain/usecases/add_expense.dart';
 import '../../domain/usecases/delete_expense.dart';
 import '../../domain/usecases/get_all_expenses.dart';
@@ -30,27 +30,56 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
   final UpdateExpense _updateExpense;
   final DeleteExpense _deleteExpense;
 
+  static const int _pageSize = 20;
+  bool _hasMore = true;
+  int _currentOffset = 0;
+
+  bool get hasMore => _hasMore;
+
+  List<ExpenseEntity> get existing => state.expensesResponse.data ?? [];
+
   void _onLoadExpenses(LoadExpenses event, Emitter<ExpenseState> emit) async {
-    emit(
-      state.copyWith(expensesResponse: .loading(), clearActionResponse: true),
+    // check if there is already loading or item finished
+    final status = state.expensesResponse.status;
+    if (status == .loading || hasMore == false) {
+      return;
+    }
+
+    final refresh = event.refresh;
+    if (refresh) {
+      emit(state.copyWith(expensesResponse: .loading()));
+    } else {
+      emit(state.copyWith(expensesResponse: .loading(existing)));
+    }
+
+    final result = await _getAllExpenses(
+      GetExpensesParams(offset: _currentOffset, limit: _pageSize),
     );
-    final result = await _getAllExpenses(NoParams());
+
     result.fold(
-      (failure) =>
-          emit(state.copyWith(expensesResponse: .error(failure.message))),
-      (expenses) =>
-          emit(state.copyWith(expensesResponse: .completed(expenses))),
+      (failure) => emit(
+        state.copyWith(expensesResponse: .error(failure.message, existing)),
+      ),
+      (expenses) {
+        final merged = [...existing, ...expenses];
+        _currentOffset = merged.length;
+        _hasMore = expenses.length == _pageSize;
+        emit(state.copyWith(expensesResponse: .completed(merged)));
+      },
     );
   }
 
   void _onAddExpense(AddExpenseEvent event, Emitter<ExpenseState> emit) async {
     emit(state.copyWith(actionResponse: .loading()));
+
     final result = await _addExpense(AddExpenseParams(expense: event.expense));
+
     result.fold(
       (failure) =>
           emit(state.copyWith(actionResponse: .error(failure.message))),
       (added) {
-        final updated = [added, ...?state.expensesResponse.data];
+        final updated = [added, ...existing];
+        _currentOffset += 1;
         emit(
           state.copyWith(
             expensesResponse: .completed(updated),
@@ -66,21 +95,26 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     Emitter<ExpenseState> emit,
   ) async {
     emit(state.copyWith(actionResponse: .loading()));
+
     final result = await _updateExpense(
       UpdateExpenseParams(expense: event.expense),
     );
+
     result.fold(
       (failure) =>
           emit(state.copyWith(actionResponse: .error(failure.message))),
       (updated) {
-        final list =
-            state.expensesResponse.data
-                ?.map((e) => e.id == updated.id ? updated : e)
-                .toList() ??
-            [updated];
+        List<ExpenseEntity> expenses;
+        if (existing.isEmpty) {
+          expenses = [updated];
+        } else {
+          expenses = existing
+              .map((e) => e.id == updated.id ? updated : e)
+              .toList();
+        }
         emit(
           state.copyWith(
-            expensesResponse: .completed(list),
+            expensesResponse: .completed(expenses),
             actionResponse: .completed(null),
           ),
         );
@@ -93,16 +127,15 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     Emitter<ExpenseState> emit,
   ) async {
     emit(state.copyWith(actionResponse: .loading()));
+
     final result = await _deleteExpense(DeleteExpenseParams(id: event.id));
+
     result.fold(
       (failure) =>
           emit(state.copyWith(actionResponse: .error(failure.message))),
       (deletedId) {
-        final list =
-            state.expensesResponse.data
-                ?.where((e) => e.id != deletedId)
-                .toList() ??
-            [];
+        final list = existing.where((e) => e.id != deletedId).toList();
+        _currentOffset -= 1;
         emit(
           state.copyWith(
             expensesResponse: .completed(list),

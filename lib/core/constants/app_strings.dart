@@ -4,11 +4,30 @@ class AppStrings {
   static const appName = 'Expense Tracker';
   static const somethingWentWrong = 'Something went wrong!';
 
+  // Navigation
+  static const home = 'Home';
+  static const history = 'History';
+  static const analytics = 'Analytics';
+
   // Expense list
   static const expenses = 'Expenses';
   static const totalSpent = 'Total Spent';
   static const noExpensesYet = 'No expenses yet';
   static const noExpensesSubtitle = 'Tap + to add your first expense';
+  static const noMoreExpenses = 'No more expenses';
+  static const retry = 'Retry';
+
+  // Expense history
+  static const expenseHistory = 'Expense History';
+  static const noHistory = 'No expense history';
+
+  // Analytics
+  static const expenseAnalytics = 'Analytics';
+  static const byCategory = 'Spending by Category';
+  static const monthlySpending = 'Monthly Spending';
+  static const noAnalyticsData = 'Add some expenses to see analytics';
+  static const transactions = 'transactions';
+  static const transaction = 'transaction';
 
   // Expense form
   static const addExpense = 'Add Expense';
@@ -46,6 +65,7 @@ class AppStrings {
   static const addExpenseError = 'Failed to add expense';
   static const updateExpenseError = 'Failed to update expense';
   static const deleteExpenseError = 'Failed to delete expense';
+  static const analyticsError = 'Failed to load analytics';
 
   // Success
   static const expenseAdded = 'Expense added successfully';

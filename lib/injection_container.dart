@@ -41,8 +41,8 @@ Future<void> _initExpenseFeature() async {
   sl.registerLazySingleton<UpdateExpense>(() => UpdateExpense(sl()));
   sl.registerLazySingleton<DeleteExpense>(() => DeleteExpense(sl()));
 
-  // Bloc — factory so each shell route gets a fresh instance
-  sl.registerFactory<ExpenseBloc>(
+  // Bloc — LazySingleton so the form route shares state with the shell tabs.
+  sl.registerLazySingleton<ExpenseBloc>(
     () => ExpenseBloc(
       getAllExpenses: sl(),
       addExpense: sl(),

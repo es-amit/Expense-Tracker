@@ -4,7 +4,10 @@ import '../../../../core/error/failures.dart';
 import '../entities/expense_entity.dart';
 
 abstract class ExpenseRepository {
-  Future<Either<Failure, List<ExpenseEntity>>> getAllExpenses();
+  Future<Either<Failure, List<ExpenseEntity>>> getExpenses({
+    required int offset,
+    required int limit,
+  });
 
   Future<Either<Failure, ExpenseEntity>> addExpense(ExpenseEntity expense);
 

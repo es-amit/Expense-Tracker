@@ -1,5 +1,6 @@
 import 'package:expense_tracker/core/utils/app_helper.dart';
 import 'package:expense_tracker/core/widgets/loading_view.dart';
+import 'package:expense_tracker/core/widgets/widget_error.dart';
 import 'package:expense_tracker/core/widgets/widget_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,11 +13,12 @@ import '../../domain/entities/expense_entity.dart';
 import '../bloc/expense_bloc.dart';
 import '../bloc/expense_event.dart';
 import '../bloc/expense_state.dart';
+import '../widgets/delete_expense_dialog.dart';
 import '../widgets/widget_empty_expenses.dart';
 import '../widgets/widget_expense_card.dart';
 import '../widgets/widget_expense_summary.dart';
 
-/// Main screen displaying the expense list and total summary.
+/// Home tab — paginated expense list with summary header.
 class ExpenseListPage extends StatefulWidget {
   const ExpenseListPage({super.key});
 
@@ -25,10 +27,31 @@ class ExpenseListPage extends StatefulWidget {
 }
 
 class _ExpenseListPageState extends State<ExpenseListPage> {
+  late ScrollController _scrollController;
+
   @override
   void initState() {
     super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
     _getExpenses(context);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (AppHelper.isBottom(_scrollController)) {
+      _getExpenses(context);
+    }
+  }
+
+  void _getExpenses(BuildContext context) {
+    context.read<ExpenseBloc>().add(const LoadExpenses());
   }
 
   @override
@@ -40,7 +63,7 @@ class _ExpenseListPageState extends State<ExpenseListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push(AppRoutes.expenseForm),
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add_rounded),
       ),
       body: BlocConsumer<ExpenseBloc, ExpenseState>(
         listenWhen: (p, c) {
@@ -80,99 +103,61 @@ class _ExpenseListPageState extends State<ExpenseListPage> {
         builder: (context, state) {
           final response = state.expensesResponse;
           final status = response.status;
+          final errorMessage = response.message;
+          final expenses = response.data ?? [];
 
-          switch (status) {
-            case null:
-              return const WidgetLoader();
-
-            case .loading:
-              return const WidgetLoader();
-
-            case .error:
-              final message = response.message;
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      message ?? AppStrings.loadExpensesError,
-                      textAlign: .center,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    FilledButton(
-                      onPressed: () => _getExpenses(context),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-
-            case .completed:
-              final expenses = response.data ?? [];
-              if (expenses.isEmpty) {
-                return const WidgetEmptyExpenses();
-              }
-              return RefreshIndicator(
-                onRefresh: () async => _getExpenses(context),
-                child: Column(
-                  children: [
-                    WidgetExpenseSummary(expenses: expenses),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: expenses.length,
-                        itemBuilder: (context, index) {
-                          final ExpenseEntity expense = expenses[index];
-                          return WidgetExpenseCard(
-                            expense: expense,
-                            onEdit: () => context.push(
-                              AppRoutes.expenseForm,
-                              extra: expense,
-                            ),
-                            onDelete: () => _confirmDelete(context, expense),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              );
+          // Loading 1st page
+          if (status == .loading && expenses.isEmpty) {
+            return const WidgetLoader();
           }
+          // Error when no expense
+          else if (status == .error && expenses.isEmpty) {
+            return WidgetError(
+              error: errorMessage,
+              onRetry: () => _getExpenses(context),
+            );
+          }
+          // No Expense
+          else if (expenses.isEmpty) {
+            return const WidgetEmptyExpenses();
+          }
+
+          // Success state
+          final isLoading = status == .loading;
+          return RefreshIndicator.adaptive(
+            onRefresh: () async => _getExpenses(context),
+            child: CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: WidgetExpenseSummary(expenses: expenses),
+                ),
+                SliverList.builder(
+                  itemCount: expenses.length + (isLoading ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= expenses.length) {
+                      return const Padding(
+                        padding: .symmetric(vertical: AppSpacing.lg),
+                        child: Center(child: WidgetLoader()),
+                      );
+                    }
+                    final expense = expenses[index];
+                    return WidgetExpenseCard(
+                      expense: expense,
+                      onEdit: () => _goToExpenseForm(expense),
+                      onDelete: () => confirmDelete(context, expense.id),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
         },
       ),
     );
   }
 
-  void _getExpenses(BuildContext context) {
-    context.read<ExpenseBloc>().add(const LoadExpenses());
-  }
-
-  void _confirmDelete(BuildContext context, ExpenseEntity expense) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text(AppStrings.deleteExpenseTitle),
-        content: const Text(AppStrings.deleteExpenseMessage),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: const Text(AppStrings.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () {
-              context.pop();
-              _deleteExpense(expense.id);
-            },
-            child: const Text(AppStrings.delete),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _deleteExpense(String id) {
-    context.read<ExpenseBloc>().add(DeleteExpenseEvent(id: id));
+  void _goToExpenseForm(ExpenseEntity expense) {
+    context.push(AppRoutes.expenseForm, extra: expense);
   }
 }

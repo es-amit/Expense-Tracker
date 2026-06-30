@@ -9,4 +9,9 @@ class AppHelper {
         SnackBar(content: Text(message ?? AppStrings.somethingWentWrong)),
       );
   }
+
+  static bool isBottom(ScrollController controller) {
+    return controller.position.pixels >=
+        controller.position.maxScrollExtent - 200;
+  }
 }

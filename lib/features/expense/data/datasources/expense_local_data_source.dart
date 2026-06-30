@@ -6,7 +6,10 @@ import '../../domain/entities/expense_entity.dart';
 import '../models/expense_model.dart';
 
 abstract class ExpenseLocalDataSource {
-  Future<List<ExpenseModel>> getAllExpenses();
+  Future<List<ExpenseModel>> getExpenses({
+    required int offset,
+    required int limit,
+  });
 
   Future<ExpenseModel> insertExpense(ExpenseEntity expense);
 
@@ -17,17 +20,22 @@ abstract class ExpenseLocalDataSource {
 
 class ExpenseLocalDataSourceImpl implements ExpenseLocalDataSource {
   const ExpenseLocalDataSourceImpl({required AppDatabase database})
-      : _database = database;
+    : _database = database;
 
   final AppDatabase _database;
 
   @override
-  Future<List<ExpenseModel>> getAllExpenses() async {
+  Future<List<ExpenseModel>> getExpenses({
+    required int offset,
+    required int limit,
+  }) async {
     try {
       final Database db = await _database.database;
       final List<Map<String, dynamic>> rows = await db.query(
         AppDatabase.expensesTable,
         orderBy: 'transaction_date DESC',
+        limit: limit,
+        offset: offset,
       );
       return rows.map(ExpenseModel.fromMap).toList();
     } catch (e) {
@@ -45,9 +53,7 @@ class ExpenseLocalDataSourceImpl implements ExpenseLocalDataSource {
         model.toMap(),
         conflictAlgorithm: ConflictAlgorithm.abort,
       );
-      if (rowsAffected == 0) {
-        throw const DatabaseInsertException();
-      }
+      if (rowsAffected == 0) throw const DatabaseInsertException();
       return model;
     } on DatabaseInsertException {
       rethrow;
@@ -67,9 +73,7 @@ class ExpenseLocalDataSourceImpl implements ExpenseLocalDataSource {
         where: 'id = ?',
         whereArgs: [expense.id],
       );
-      if (rowsAffected == 0) {
-        throw const RecordNotFoundException();
-      }
+      if (rowsAffected == 0) throw const RecordNotFoundException();
       return model;
     } on RecordNotFoundException {
       rethrow;
@@ -87,9 +91,7 @@ class ExpenseLocalDataSourceImpl implements ExpenseLocalDataSource {
         where: 'id = ?',
         whereArgs: [id],
       );
-      if (rowsAffected == 0) {
-        throw const RecordNotFoundException();
-      }
+      if (rowsAffected == 0) throw const RecordNotFoundException();
       return id;
     } on RecordNotFoundException {
       rethrow;
