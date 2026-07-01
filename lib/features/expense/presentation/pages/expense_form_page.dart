@@ -9,8 +9,10 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routes/app_router.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/entities/expense_entity.dart';
+import '../../domain/entities/expense_form_prefill.dart';
 import '../bloc/expense_bloc.dart';
 import '../bloc/expense_event.dart';
 import '../bloc/expense_state.dart';
@@ -18,10 +20,13 @@ import '../widgets/widget_category_chip.dart';
 
 /// Shared page for adding and editing an expense.
 class ExpenseFormPage extends StatefulWidget {
-  const ExpenseFormPage({super.key, this.expense});
+  const ExpenseFormPage({super.key, this.expense, this.prefill});
 
   /// When non-null the form operates in edit mode.
   final ExpenseEntity? expense;
+
+  /// Pre-fills the form with AI-extracted values from a scanned receipt.
+  final ExpenseFormPrefill? prefill;
 
   @override
   State<ExpenseFormPage> createState() => _ExpenseFormPageState();
@@ -47,6 +52,14 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
       _noteController.text = e.note ?? '';
       _selectedCategory = e.category;
       _selectedDate = e.transactionDate;
+    } else if (widget.prefill != null) {
+      final ExpenseFormPrefill p = widget.prefill!;
+      _merchantController.text = p.merchantName ?? '';
+      _amountController.text = p.amount != null
+          ? p.amount!.toStringAsFixed(2)
+          : '';
+      _selectedCategory = p.category;
+      _selectedDate = p.transactionDate ?? DateTime.now();
     }
   }
 
@@ -132,7 +145,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                 : AppStrings.expenseAdded;
             LoadingView.instance().hide();
             AppHelper.showSnackBar(context, message);
-            context.pop();
+            context.go(AppRoutes.expenses);
             break;
 
           case .error:
@@ -153,6 +166,40 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
           child: ListView(
             padding: const .all(AppSpacing.md),
             children: [
+              if (widget.prefill != null) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 16,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Pre-filled from scanned receipt. Review and edit before saving.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               TextFormField(
                 controller: _merchantController,
                 decoration: const InputDecoration(

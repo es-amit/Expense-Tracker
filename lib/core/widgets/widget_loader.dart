@@ -45,7 +45,7 @@ class WidgetLoader extends StatelessWidget {
           child: CircularProgressIndicator(
             value: progress,
             strokeWidth: strokeWidth,
-            strokeCap: StrokeCap.round,
+            strokeCap: .round,
             color: indicatorColor,
             backgroundColor:
                 backgroundColor ?? colorScheme.surfaceContainerHighest,

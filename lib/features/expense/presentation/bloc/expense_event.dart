@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../domain/entities/expense_entity.dart';
 
@@ -39,4 +40,21 @@ class DeleteExpenseEvent extends ExpenseEvent {
 
   @override
   List<Object?> get props => [id];
+}
+
+class ScanReceiptImageEvent extends ExpenseEvent {
+  const ScanReceiptImageEvent();
+}
+
+class SelectFile extends ExpenseEvent {
+  const SelectFile({required this.imageFile});
+
+  final XFile imageFile;
+
+  @override
+  List<Object?> get props => [imageFile.path];
+}
+
+class RemoveFile extends ExpenseEvent {
+  const RemoveFile();
 }

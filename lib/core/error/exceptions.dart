@@ -42,3 +42,19 @@ class ValidationException implements Exception {
   @override
   String toString() => 'ValidationException: $message';
 }
+
+abstract class AiException implements Exception {
+  const AiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class NotAReceiptException extends AiException {
+  const NotAReceiptException({
+    String message =
+        'This does not look like a receipt. Please upload a clear photo of a receipt.',
+  }) : super(message);
+}

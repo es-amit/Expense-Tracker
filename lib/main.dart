@@ -14,10 +14,7 @@ Future<void> main() async {
   );
 
   // Set preferred orientations
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  await SystemChrome.setPreferredOrientations([.portraitUp, .portraitDown]);
 
   // Initialize dependencies
   await di.initDependencies();

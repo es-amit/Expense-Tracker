@@ -23,3 +23,7 @@ class ValidationFailure extends Failure {
   const ValidationFailure({String message = 'Validation error'})
       : super(message);
 }
+
+class AiFailure extends Failure {
+  const AiFailure({String message = 'AI processing failed'}) : super(message);
+}

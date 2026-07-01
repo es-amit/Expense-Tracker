@@ -77,4 +77,24 @@ class AppStrings {
   static const deleteExpenseMessage =
       'Are you sure you want to delete this expense?';
   static const confirm = 'Confirm';
+
+  // Receipt Scanner
+  static const scanReceipt = 'Scan Receipt';
+  static const scanReceiptSubtitle = 'Capture or pick a receipt image';
+  static const camera = 'Camera';
+  static const gallery = 'Gallery';
+  static const chooseImageSource = 'Choose Image Source';
+  static const scanningReceipt = 'Scanning receipt…';
+  static const receiptScanned = 'Receipt scanned successfully';
+  static const scanFailed = 'Could not extract data from receipt';
+  static const reviewExtractedData = 'Review Extracted Data';
+  static const reviewSubtitle = 'Edit any field before saving';
+  static const confirmAndFill = 'Confirm & Fill Form';
+  static const rescan = 'Rescan';
+  static const noImageSelected = 'No image selected';
+  static const tapToSelectImage = 'Tap to select a receipt image';
+  static const receiptImage = 'Receipt Image';
+  static const extractedData = 'Extracted Data';
+  static const scanReceiptError = 'Failed to scan receipt';
+  static const extractData = 'Extract Data';
 }

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:expense_tracker/features/expense/domain/entities/expense_entity.dart';
+import 'package:expense_tracker/features/expense/domain/usecases/scan_receipt.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/usecases/add_expense.dart';
@@ -14,21 +17,27 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     required AddExpense addExpense,
     required UpdateExpense updateExpense,
     required DeleteExpense deleteExpense,
+    required ScanReceipt scanReceipt,
   }) : _getAllExpenses = getAllExpenses,
        _addExpense = addExpense,
        _updateExpense = updateExpense,
        _deleteExpense = deleteExpense,
+       _scanReceipt = scanReceipt,
        super(.initial()) {
     on<LoadExpenses>(_onLoadExpenses);
     on<AddExpenseEvent>(_onAddExpense);
     on<UpdateExpenseEvent>(_onUpdateExpense);
     on<DeleteExpenseEvent>(_onDeleteExpense);
+    on<ScanReceiptImageEvent>(_onScanReceiptImageEvent);
+    on<SelectFile>(_onSelectFile);
+    on<RemoveFile>(_onRemoveFile);
   }
 
   final GetAllExpenses _getAllExpenses;
   final AddExpense _addExpense;
   final UpdateExpense _updateExpense;
   final DeleteExpense _deleteExpense;
+  final ScanReceipt _scanReceipt;
 
   static const int _pageSize = 20;
   bool _hasMore = true;
@@ -144,5 +153,30 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
         );
       },
     );
+  }
+
+  void _onScanReceiptImageEvent(
+    ScanReceiptImageEvent event,
+    Emitter<ExpenseState> emit,
+  ) async {
+    final imageFile = state.selectedFile;
+    if (imageFile == null) return;
+    emit(state.copyWith(scannedReceipt: .loading()));
+    final result = await _scanReceipt(File(imageFile.path));
+
+    result.fold(
+      (failure) =>
+          emit(state.copyWith(scannedReceipt: .error(failure.message))),
+      (extractData) =>
+          emit(state.copyWith(scannedReceipt: .completed(extractData))),
+    );
+  }
+
+  void _onSelectFile(SelectFile event, Emitter<ExpenseState> emit) {
+    emit(state.copyWith(selectedFile: event.imageFile));
+  }
+
+  void _onRemoveFile(RemoveFile event, Emitter<ExpenseState> emit) {
+    emit(state.copyWith(removeFile: true, clearActionResponse: true));
   }
 }

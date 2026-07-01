@@ -4,7 +4,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../../domain/repositories/expense_repository.dart';
-import '../datasources/expense_local_data_source.dart';
+import '../datasources/local/expense_local_data_source.dart';
 
 class ExpenseRepositoryImpl implements ExpenseRepository {
   const ExpenseRepositoryImpl({required ExpenseLocalDataSource dataSource})

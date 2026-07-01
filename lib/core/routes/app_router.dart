@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/expense/domain/entities/expense_entity.dart';
+import '../../features/expense/domain/entities/expense_form_prefill.dart';
 import '../../features/expense/presentation/bloc/expense_bloc.dart';
-import '../../features/expense/presentation/bloc/expense_event.dart';
 import '../../features/expense/presentation/pages/expense_form_page.dart';
 import '../../features/expense/presentation/pages/expense_history_page.dart';
 import '../../features/expense/presentation/pages/expense_list_page.dart';
 import '../../features/expense/presentation/pages/main_shell_page.dart';
+import '../../features/expense/presentation/pages/receipt_scanner_page.dart';
 import '../../injection_container.dart';
 import 'app_transitions.dart';
 
@@ -16,6 +17,7 @@ class AppRoutes {
   static const expenses = '/expenses';
   static const history = '/history';
   static const expenseForm = '/expenses/form';
+  static const receiptScanner = '/receipt-scanner';
 }
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -27,28 +29,42 @@ class AppRouter {
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.expenses,
     routes: [
-      // Form is pushed above the shell so the bottom nav is hidden.
+      GoRoute(
+        path: AppRoutes.receiptScanner,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => AppTransitions.slide(
+          state,
+          BlocProvider.value(
+            value: sl<ExpenseBloc>(),
+            child: const ReceiptScannerPage(),
+          ),
+        ),
+      ),
+
       GoRoute(
         path: AppRoutes.expenseForm,
         parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: (context, state) {
-          final ExpenseEntity? expense = state.extra as ExpenseEntity?;
+          final extra = state.extra;
+          final ExpenseEntity? expense = extra is ExpenseEntity ? extra : null;
+          final ExpenseFormPrefill? prefill = extra is ExpenseFormPrefill
+              ? extra
+              : null;
           return AppTransitions.slide(
             state,
-            // Reuse the singleton bloc so mutations reflect in all tabs.
             BlocProvider.value(
               value: sl<ExpenseBloc>(),
-              child: ExpenseFormPage(expense: expense),
+              child: ExpenseFormPage(expense: expense, prefill: prefill),
             ),
           );
         },
       ),
 
-      // Shell: provides ExpenseBloc + bottom nav for all three tabs.
+      // Shell: provides ExpenseBloc + bottom nav for all 2 tabs.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return BlocProvider(
-            create: (_) => sl<ExpenseBloc>()..add(const LoadExpenses()),
+          return BlocProvider.value(
+            value: sl<ExpenseBloc>(),
             child: MainShellPage(navigationShell: navigationShell),
           );
         },
@@ -58,8 +74,9 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.expenses,
-                pageBuilder: (context, state) =>
-                    AppTransitions.fade(state, const ExpenseListPage()),
+                pageBuilder: (context, state) {
+                  return AppTransitions.fade(state, const ExpenseListPage());
+                },
               ),
             ],
           ),
@@ -69,8 +86,9 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.history,
-                pageBuilder: (context, state) =>
-                    AppTransitions.fade(state, const ExpenseHistoryPage()),
+                pageBuilder: (context, state) {
+                  return AppTransitions.fade(state, const ExpenseHistoryPage());
+                },
               ),
             ],
           ),

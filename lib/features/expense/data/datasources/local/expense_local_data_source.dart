@@ -1,9 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../core/database/app_database.dart';
-import '../../../../core/error/exceptions.dart';
-import '../../domain/entities/expense_entity.dart';
-import '../models/expense_model.dart';
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/error/exceptions.dart';
+import '../../../domain/entities/expense_entity.dart';
+import '../../models/expense_model.dart';
 
 abstract class ExpenseLocalDataSource {
   Future<List<ExpenseModel>> getExpenses({

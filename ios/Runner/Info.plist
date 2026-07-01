@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Required to capture receipt images for expense tracking</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Required to select receipt images from your photo library</string>
 </dict>
 </plist>

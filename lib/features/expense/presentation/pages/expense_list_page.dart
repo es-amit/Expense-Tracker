@@ -61,9 +61,23 @@ class _ExpenseListPageState extends State<ExpenseListPage> {
         title: const Text(AppStrings.expenses),
         centerTitle: false,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoutes.expenseForm),
-        child: const Icon(Icons.add_rounded),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'scan_receipt',
+            onPressed: () => context.push(AppRoutes.receiptScanner),
+            tooltip: AppStrings.scanReceipt,
+            child: const Icon(Icons.document_scanner_outlined),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'add_expense',
+            onPressed: () => context.push(AppRoutes.expenseForm),
+            child: const Icon(Icons.add_rounded),
+          ),
+        ],
       ),
       body: BlocConsumer<ExpenseBloc, ExpenseState>(
         listenWhen: (p, c) {
