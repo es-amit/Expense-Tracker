@@ -1,76 +1,60 @@
-// /// Low-level exceptions - used in DataSources
-// class ServerException implements Exception {
-//   final String message;
-//   final int? statusCode;
-//
-//   const ServerException({
-//     this.message = 'Server error occurred',
-//     this.statusCode,
-//   });
-//
-//   @override
-//   String toString() => 'ServerException: $message (code: $statusCode)';
-// }
-//
-// class CacheException implements Exception {
-//   final String message;
-//   const CacheException({this.message = 'Cache error occurred'});
-//
-//   @override
-//   String toString() => 'CacheException: $message';
-// }
-//
-// class NetworkException implements Exception {
-//   final String message;
-//   const NetworkException({this.message = 'Network error occurred'});
-//
-//   @override
-//   String toString() => 'NetworkException: $message';
-// }
-//
-// class ParseException implements Exception {
-//   final String message;
-//   const ParseException({this.message = 'Parse error occurred'});
-//
-//   @override
-//   String toString() => 'ParseException: $message';
-// }
-//
-// abstract class AuthException implements Exception {
-//   const AuthException(this.message);
-//
-//   final String message;
-//
-//   @override
-//   String toString() => '$runtimeType: $message';
-// }
-//
-// class UserNotFoundException extends AuthException {
-//   UserNotFoundException({String? message})
-//     : super(message ?? LocaleKeys.errorsUserNotFound.tr());
-// }
-//
-// class UserAlreadyExistsException extends AuthException {
-//   UserAlreadyExistsException({String? message})
-//     : super(message ?? LocaleKeys.errorsUserAlreadyExists.tr());
-// }
-//
-// class InvalidCredentialsException extends AuthException {
-//   InvalidCredentialsException({String? message})
-//     : super(message ?? LocaleKeys.errorsInvalidCredentials.tr());
-// }
-//
-// class InvalidStoredPasswordException extends AuthException {
-//   InvalidStoredPasswordException({String? message})
-//     : super(message ?? LocaleKeys.errorsInvalidStoredPassword.tr());
-// }
-//
-// class SessionNotFoundException extends AuthException {
-//   SessionNotFoundException({String? message})
-//     : super(message ?? LocaleKeys.errorsNoSignedInSession.tr());
-// }
-//
-// class DatabaseOperationException extends AuthException {
-//   DatabaseOperationException({String? message})
-//     : super(message ?? LocaleKeys.errorsDatabaseOperationFailed.tr());
-// }
+// Low-level exceptions — thrown only inside DataSources, never exposed to UI.
+
+abstract class DatabaseException implements Exception {
+  const DatabaseException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
+class DatabaseInsertException extends DatabaseException {
+  const DatabaseInsertException({String message = 'Failed to insert record'})
+      : super(message);
+}
+
+class DatabaseUpdateException extends DatabaseException {
+  const DatabaseUpdateException({String message = 'Failed to update record'})
+      : super(message);
+}
+
+class DatabaseDeleteException extends DatabaseException {
+  const DatabaseDeleteException({String message = 'Failed to delete record'})
+      : super(message);
+}
+
+class DatabaseQueryException extends DatabaseException {
+  const DatabaseQueryException({String message = 'Failed to query records'})
+      : super(message);
+}
+
+class RecordNotFoundException extends DatabaseException {
+  const RecordNotFoundException({String message = 'Record not found'})
+      : super(message);
+}
+
+class ValidationException implements Exception {
+  const ValidationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'ValidationException: $message';
+}
+
+abstract class AiException implements Exception {
+  const AiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class NotAReceiptException extends AiException {
+  const NotAReceiptException({
+    String message =
+        'This does not look like a receipt. Please upload a clear photo of a receipt.',
+  }) : super(message);
+}

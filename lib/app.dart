@@ -15,7 +15,7 @@ class App extends StatelessWidget {
       onGenerateTitle: (context) => AppStrings.appName,
       theme: LightTheme.instance.theme,
       darkTheme: DarkTheme.instance.theme,
-      themeMode: .system,
+      themeMode: ThemeMode.system,
       routerConfig: AppRouter.router,
     );
   }

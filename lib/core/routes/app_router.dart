@@ -1,16 +1,23 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/expense/domain/entities/expense_entity.dart';
+import '../../features/expense/domain/entities/expense_form_prefill.dart';
+import '../../features/expense/presentation/bloc/expense_bloc.dart';
+import '../../features/expense/presentation/pages/expense_form_page.dart';
+import '../../features/expense/presentation/pages/expense_history_page.dart';
+import '../../features/expense/presentation/pages/expense_list_page.dart';
+import '../../features/expense/presentation/pages/main_shell_page.dart';
+import '../../features/expense/presentation/pages/receipt_scanner_page.dart';
+import '../../injection_container.dart';
+import 'app_transitions.dart';
+
 class AppRoutes {
-  static const splash = '/';
-  static const roleSelection = '/role-selection';
-  static const auth = '/auth';
-  static const adminDashboard = '/admin';
-  static const adminSellers = '/admin/sellers';
-  static const adminProducts = '/admin/products';
-  static const sellerDashboard = '/seller';
-  static const sellerProfileSetup = '/seller/setup';
+  static const expenses = '/expenses';
+  static const history = '/history';
+  static const expenseForm = '/expenses/form';
+  static const receiptScanner = '/receipt-scanner';
 }
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -20,96 +27,73 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
 class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: AppRoutes.splash,
-    routes: <RouteBase>[
-      // GoRoute(
-      //   path: AppRoutes.splash,
-      //   name: 'splash',
-      //   pageBuilder: (BuildContext context, GoRouterState state) {
-      //     return AppTransitions.fade(
-      //       state,
-      //       BlocProvider.value(
-      //         value: sl<SplashCubit>(),
-      //         child: const SplashPage(),
-      //       ),
-      //     );
-      //   },
-      // ),
-      // GoRoute(
-      //   path: AppRoutes.roleSelection,
-      //   name: 'role-selection',
-      //   pageBuilder: (BuildContext context, GoRouterState state) {
-      //     return AppTransitions.slide(state, const RoleSelectionPage());
-      //   },
-      // ),
-      // GoRoute(
-      //   path: AppRoutes.auth,
-      //   name: 'auth',
-      //   pageBuilder: (BuildContext context, GoRouterState state) {
-      //     return AppTransitions.slide(state, const AuthPage());
-      //   },
-      // ),
-      //
-      // // Admin Shell Route
-      // StatefulShellRoute.indexedStack(
-      //   builder: (context, state, navigationShell) {
-      //     return BlocProvider(
-      //       create: (_) => sl<AdminCubit>(),
-      //       child: AdminDashboardPage(navigationShell: navigationShell),
-      //     );
-      //   },
-      //   branches: [
-      //     StatefulShellBranch(
-      //       routes: [
-      //         GoRoute(
-      //           path: AppRoutes.adminDashboard,
-      //           redirect: (_, _) => AppRoutes.adminSellers,
-      //         ),
-      //         GoRoute(
-      //           path: AppRoutes.adminSellers,
-      //           pageBuilder: (_, _) =>
-      //               const NoTransitionPage(child: WidgetSellersTab()),
-      //         ),
-      //       ],
-      //     ),
-      //     StatefulShellBranch(
-      //       routes: [
-      //         GoRoute(
-      //           path: AppRoutes.adminProducts,
-      //           pageBuilder: (context, state) =>
-      //               const NoTransitionPage(child: WidgetActiveProducts()),
-      //         ),
-      //       ],
-      //     ),
-      //   ],
-      // ),
-      //
-      // GoRoute(
-      //   path: AppRoutes.sellerDashboard,
-      //   name: 'seller',
-      //   pageBuilder: (BuildContext context, GoRouterState state) {
-      //     return AppTransitions.slide(
-      //       state,
-      //       BlocProvider(
-      //         create: (_) => sl<SellerCubit>(),
-      //         child: const SellerDashboardPage(),
-      //       ),
-      //     );
-      //   },
-      // ),
-      // GoRoute(
-      //   path: AppRoutes.sellerProfileSetup,
-      //   name: 'seller-setup',
-      //   pageBuilder: (BuildContext context, GoRouterState state) {
-      //     return AppTransitions.slide(
-      //       state,
-      //       BlocProvider(
-      //         create: (_) => sl<SellerCubit>(),
-      //         child: const SellerProfileSetupPage(),
-      //       ),
-      //     );
-      //   },
-      // ),
+    initialLocation: AppRoutes.expenses,
+    routes: [
+      GoRoute(
+        path: AppRoutes.receiptScanner,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => AppTransitions.slide(
+          state,
+          BlocProvider.value(
+            value: sl<ExpenseBloc>(),
+            child: const ReceiptScannerPage(),
+          ),
+        ),
+      ),
+
+      GoRoute(
+        path: AppRoutes.expenseForm,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          final ExpenseEntity? expense = extra is ExpenseEntity ? extra : null;
+          final ExpenseFormPrefill? prefill = extra is ExpenseFormPrefill
+              ? extra
+              : null;
+          return AppTransitions.slide(
+            state,
+            BlocProvider.value(
+              value: sl<ExpenseBloc>(),
+              child: ExpenseFormPage(expense: expense, prefill: prefill),
+            ),
+          );
+        },
+      ),
+
+      // Shell: provides ExpenseBloc + bottom nav for all 2 tabs.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return BlocProvider.value(
+            value: sl<ExpenseBloc>(),
+            child: MainShellPage(navigationShell: navigationShell),
+          );
+        },
+        branches: [
+          // Tab 0 – Home (expense list)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.expenses,
+                pageBuilder: (context, state) {
+                  return AppTransitions.fade(state, const ExpenseListPage());
+                },
+              ),
+            ],
+          ),
+
+          // Tab 1 – History
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.history,
+                pageBuilder: (context, state) {
+                  return AppTransitions.fade(state, const ExpenseHistoryPage());
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
   );
 }
