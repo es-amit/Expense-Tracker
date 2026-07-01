@@ -11,9 +11,9 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/widgets/widget_loader.dart';
 import '../../domain/entities/expense_entity.dart';
-import '../bloc/expense_bloc.dart';
-import '../bloc/expense_event.dart';
-import '../bloc/expense_state.dart';
+import '../bloc/expense/expense_bloc.dart';
+import '../bloc/expense/expense_event.dart';
+import '../bloc/expense/expense_state.dart';
 import '../widgets/widget_empty_expenses.dart';
 import '../widgets/widget_expense_card.dart';
 

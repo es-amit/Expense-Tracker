@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/expense/domain/entities/expense_entity.dart';
 import '../../features/expense/domain/entities/expense_form_prefill.dart';
-import '../../features/expense/presentation/bloc/expense_bloc.dart';
+import '../../features/expense/presentation/bloc/analytics/analytics_bloc.dart';
+import '../../features/expense/presentation/bloc/expense/expense_bloc.dart';
+import '../../features/expense/presentation/pages/analytics_page.dart';
 import '../../features/expense/presentation/pages/expense_form_page.dart';
 import '../../features/expense/presentation/pages/expense_history_page.dart';
 import '../../features/expense/presentation/pages/expense_list_page.dart';
@@ -16,6 +18,7 @@ import 'app_transitions.dart';
 class AppRoutes {
   static const expenses = '/expenses';
   static const history = '/history';
+  static const analytics = '/analytics';
   static const expenseForm = '/expenses/form';
   static const receiptScanner = '/receipt-scanner';
 }
@@ -60,11 +63,14 @@ class AppRouter {
         },
       ),
 
-      // Shell: provides ExpenseBloc + bottom nav for all 2 tabs.
+      // Shell: provides ExpenseBloc + AnalyticsBloc + bottom nav for all 3 tabs.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return BlocProvider.value(
-            value: sl<ExpenseBloc>(),
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: sl<ExpenseBloc>()),
+              BlocProvider.value(value: sl<AnalyticsBloc>()),
+            ],
             child: MainShellPage(navigationShell: navigationShell),
           );
         },
@@ -88,6 +94,18 @@ class AppRouter {
                 path: AppRoutes.history,
                 pageBuilder: (context, state) {
                   return AppTransitions.fade(state, const ExpenseHistoryPage());
+                },
+              ),
+            ],
+          ),
+
+          // Tab 2 – Analytics
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.analytics,
+                pageBuilder: (context, state) {
+                  return AppTransitions.fade(state, const AnalyticsPage());
                 },
               ),
             ],
