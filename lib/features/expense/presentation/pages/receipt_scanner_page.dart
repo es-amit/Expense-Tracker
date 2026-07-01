@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:expense_tracker/core/widgets/custom_button.dart';
 import 'package:expense_tracker/core/widgets/loading_view.dart';
-import 'package:expense_tracker/features/expense/presentation/bloc/expense_bloc.dart';
-import 'package:expense_tracker/features/expense/presentation/bloc/expense_event.dart';
-import 'package:expense_tracker/features/expense/presentation/bloc/expense_state.dart';
+import 'package:expense_tracker/features/expense/presentation/bloc/expense/expense_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +14,8 @@ import '../../../../core/utils/app_helper.dart';
 import '../../../../core/widgets/widget_image_source_picker.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/entities/expense_form_prefill.dart';
+import '../bloc/expense/expense_event.dart';
+import '../bloc/expense/expense_state.dart';
 import '../widgets/widget_scanned_receipt_preview.dart';
 
 /// Full-screen receipt scanning flow:

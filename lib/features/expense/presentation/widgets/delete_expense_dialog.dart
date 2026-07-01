@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../bloc/expense_bloc.dart';
-import '../bloc/expense_event.dart';
+import '../bloc/expense/expense_bloc.dart';
+import '../bloc/expense/expense_event.dart';
 
 void confirmDelete(BuildContext context, String id) {
   showDialog<void>(

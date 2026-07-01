@@ -9,6 +9,11 @@ abstract class ExpenseRepository {
     required int limit,
   });
 
+  Future<Either<Failure, List<ExpenseEntity>>> getExpensesByDateRange({
+    required DateTime start,
+    required DateTime end,
+  });
+
   Future<Either<Failure, ExpenseEntity>> addExpense(ExpenseEntity expense);
 
   Future<Either<Failure, ExpenseEntity>> updateExpense(ExpenseEntity expense);

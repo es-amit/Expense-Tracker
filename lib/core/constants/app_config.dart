@@ -41,26 +41,26 @@ class AppConfig {
     If a field cannot be determined from the image, use null.
     ''';
 
-  static const insightGeneratePrompt = '''
-    You are a receipt parser. Analyze the provided receipt image and extract the following fields.
+  /// Spending insight prompt — [expensesSummary] is a newline-separated
+  /// list of "category: $amount at merchant on date" lines.
+  static String buildSpendingInsightPrompt(String expensesSummary) {
+    return '''
+    You are a personal finance assistant. Analyze the following list of
+    expenses and produce a short, friendly spending insight.
     Return ONLY a valid JSON object — no markdown, no explanation, no code blocks.
-    
+
+    Expenses:
+    $expensesSummary
+
     JSON schema:
     {
-      "merchantName": "<string or null>",
-      "amount": <number or null>,
-      "category": "<food|shopping|travel|utilities|entertainment|others or null>",
-      "transactionDate": "<YYYY-MM-DD or null>"
+      "summary": "<one or two sentence overview of the spending pattern>",
+      "highlights": ["<short highlight 1>", "<short highlight 2>", "..."]
     }
-    
-    Category mapping rules:
-    - food: restaurants, cafes, grocery stores, food delivery
-    - shopping: retail, clothing, electronics, online stores
-    - travel: airlines, hotels, fuel, transport, taxi, ride-share
-    - utilities: electricity, water, internet, phone bills, subscriptions
-    - entertainment: movies, games, events, streaming services
-    - others: anything that does not fit above
-    
-    If a field cannot be determined from the image, use null.
+
+    Keep the summary and highlights concise, specific to the numbers given,
+    and written in a friendly, non-judgmental tone. If the expense list is
+    empty, set "summary" to "Not enough data yet." and "highlights" to [].
     ''';
+  }
 }

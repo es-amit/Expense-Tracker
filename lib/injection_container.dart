@@ -12,10 +12,13 @@ import 'features/expense/domain/repositories/expense_ai_repository.dart';
 import 'features/expense/domain/repositories/expense_repository.dart';
 import 'features/expense/domain/usecases/add_expense.dart';
 import 'features/expense/domain/usecases/delete_expense.dart';
+import 'features/expense/domain/usecases/generate_spending_insights.dart';
 import 'features/expense/domain/usecases/get_all_expenses.dart';
+import 'features/expense/domain/usecases/get_spending_analytics.dart';
 import 'features/expense/domain/usecases/scan_receipt.dart';
 import 'features/expense/domain/usecases/update_expense.dart';
-import 'features/expense/presentation/bloc/expense_bloc.dart';
+import 'features/expense/presentation/bloc/analytics/analytics_bloc.dart';
+import 'features/expense/presentation/bloc/expense/expense_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -57,6 +60,12 @@ Future<void> _initExpenseFeature() async {
   sl.registerLazySingleton<UpdateExpense>(() => UpdateExpense(sl()));
   sl.registerLazySingleton<DeleteExpense>(() => DeleteExpense(sl()));
   sl.registerLazySingleton<ScanReceipt>(() => ScanReceipt(sl()));
+  sl.registerLazySingleton<GetSpendingAnalytics>(
+    () => GetSpendingAnalytics(sl()),
+  );
+  sl.registerLazySingleton<GenerateSpendingInsights>(
+    () => GenerateSpendingInsights(sl()),
+  );
 
   // Bloc — LazySingleton so the form route shares state with the shell tabs.
   sl.registerLazySingleton<ExpenseBloc>(
@@ -66,6 +75,12 @@ Future<void> _initExpenseFeature() async {
       updateExpense: sl(),
       deleteExpense: sl(),
       scanReceipt: sl(),
+    ),
+  );
+  sl.registerLazySingleton<AnalyticsBloc>(
+    () => AnalyticsBloc(
+      getSpendingAnalytics: sl(),
+      generateSpendingInsights: sl(),
     ),
   );
 }

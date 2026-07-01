@@ -13,9 +13,9 @@ import '../../../../core/routes/app_router.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../../domain/entities/expense_form_prefill.dart';
-import '../bloc/expense_bloc.dart';
-import '../bloc/expense_event.dart';
-import '../bloc/expense_state.dart';
+import '../bloc/expense/expense_bloc.dart';
+import '../bloc/expense/expense_event.dart';
+import '../bloc/expense/expense_state.dart';
 import '../widgets/widget_category_chip.dart';
 
 /// Shared page for adding and editing an expense.

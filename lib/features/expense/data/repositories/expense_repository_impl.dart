@@ -29,6 +29,22 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
   }
 
   @override
+  Future<Either<Failure, List<ExpenseEntity>>> getExpensesByDateRange({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      final expenses = await _dataSource.getExpensesByDateRange(
+        start: start,
+        end: end,
+      );
+      return Right(expenses);
+    } on DatabaseQueryException catch (e) {
+      return Left(DatabaseFailure(message: e.message));
+    }
+  }
+
+  @override
   Future<Either<Failure, ExpenseEntity>> addExpense(
     ExpenseEntity expense,
   ) async {

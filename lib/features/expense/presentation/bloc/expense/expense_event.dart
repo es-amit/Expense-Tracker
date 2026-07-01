@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../domain/entities/expense_entity.dart';
+import '../../../domain/entities/expense_entity.dart';
 
 abstract class ExpenseEvent extends Equatable {
   const ExpenseEvent();

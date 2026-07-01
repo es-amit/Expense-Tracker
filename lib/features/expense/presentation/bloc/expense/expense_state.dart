@@ -1,9 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:expense_tracker/core/services/response/api_response.dart';
+import 'package:expense_tracker/features/expense/domain/entities/expense_entity.dart';
 import 'package:expense_tracker/features/expense/domain/entities/scanned_receipt_entity.dart';
 import 'package:image_picker/image_picker.dart';
-
-import '../../../../core/services/response/api_response.dart';
-import '../../domain/entities/expense_entity.dart';
 
 class ExpenseState extends Equatable {
   final ApiResponse<List<ExpenseEntity>> expensesResponse;

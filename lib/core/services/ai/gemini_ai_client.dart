@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:expense_tracker/core/constants/app_config.dart';
 import 'package:expense_tracker/features/expense/data/models/expense_model.dart';
+import 'package:expense_tracker/features/expense/domain/entities/expense_category.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 import 'ai_client.dart';
@@ -31,7 +32,15 @@ class GeminiAiClient implements AiClient {
   Future<Map<String, dynamic>> generateInsights(
     List<ExpenseModel> expenses,
   ) async {
-    final prompt = AppConfig.insightGeneratePrompt;
+    final String summary = expenses
+        .map(
+          (e) =>
+              '- ${e.category.value}: \$${e.amount.toStringAsFixed(2)} '
+              'at ${e.merchantName} on ${e.transactionDate.toIso8601String().split('T').first}',
+        )
+        .join('\n');
+
+    final prompt = AppConfig.buildSpendingInsightPrompt(summary);
     final response = await _model.generateContent([Content.text(prompt)]);
 
     final cleaned = _cleanResponse(response.text ?? '');

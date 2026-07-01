@@ -2,10 +2,16 @@ import 'dart:io';
 
 import 'package:expense_tracker/core/error/exceptions.dart';
 import 'package:expense_tracker/core/services/ai/ai_client.dart';
+import 'package:expense_tracker/features/expense/data/models/expense_model.dart';
 import 'package:expense_tracker/features/expense/data/models/scanned_reciept_model.dart';
+import 'package:expense_tracker/features/expense/data/models/spending_insight_model.dart';
 
 abstract interface class ExpenseAiDataSource {
   Future<ScannedReceiptModel> scanReceipt({required File receiptImage});
+
+  Future<SpendingInsightModel> generateInsights({
+    required List<ExpenseModel> expenses,
+  });
 }
 
 class ExpenseAiDataSourceImpl implements ExpenseAiDataSource {
@@ -24,5 +30,13 @@ class ExpenseAiDataSourceImpl implements ExpenseAiDataSource {
     }
 
     return model;
+  }
+
+  @override
+  Future<SpendingInsightModel> generateInsights({
+    required List<ExpenseModel> expenses,
+  }) async {
+    final response = await aiClient.generateInsights(expenses);
+    return SpendingInsightModel.fromJson(response);
   }
 }

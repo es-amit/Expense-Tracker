@@ -4,10 +4,10 @@ import 'package:expense_tracker/features/expense/domain/entities/expense_entity.
 import 'package:expense_tracker/features/expense/domain/usecases/scan_receipt.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/usecases/add_expense.dart';
-import '../../domain/usecases/delete_expense.dart';
-import '../../domain/usecases/get_all_expenses.dart';
-import '../../domain/usecases/update_expense.dart';
+import '../../../domain/usecases/add_expense.dart';
+import '../../../domain/usecases/delete_expense.dart';
+import '../../../domain/usecases/get_all_expenses.dart';
+import '../../../domain/usecases/update_expense.dart';
 import 'expense_event.dart';
 import 'expense_state.dart';
 

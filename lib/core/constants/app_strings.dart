@@ -28,6 +28,19 @@ class AppStrings {
   static const noAnalyticsData = 'Add some expenses to see analytics';
   static const transactions = 'transactions';
   static const transaction = 'transaction';
+  static const today = 'Today';
+  static const thisWeek = 'This Week';
+  static const thisMonth = 'This Month';
+  static const thisYear = 'This Year';
+  static const custom = 'Custom';
+  static const selectDateRange = 'Select Date Range';
+  static const totalSpending = 'Total Spending';
+  static const vsLastPeriod = 'vs last period';
+  static const noTransactionsInRange = 'No transactions in this period';
+  static const aiInsights = 'AI Insights';
+  static const generateInsights = 'Generate Insights';
+  static const regenerate = 'Regenerate';
+  static const generatingInsights = 'Generating insights…';
 
   // Expense form
   static const addExpense = 'Add Expense';

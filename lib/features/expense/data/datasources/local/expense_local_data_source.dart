@@ -11,6 +11,11 @@ abstract class ExpenseLocalDataSource {
     required int limit,
   });
 
+  Future<List<ExpenseModel>> getExpensesByDateRange({
+    required DateTime start,
+    required DateTime end,
+  });
+
   Future<ExpenseModel> insertExpense(ExpenseEntity expense);
 
   Future<ExpenseModel> updateExpense(ExpenseEntity expense);
@@ -36,6 +41,25 @@ class ExpenseLocalDataSourceImpl implements ExpenseLocalDataSource {
         orderBy: 'transaction_date DESC',
         limit: limit,
         offset: offset,
+      );
+      return rows.map(ExpenseModel.fromMap).toList();
+    } catch (e) {
+      throw DatabaseQueryException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<ExpenseModel>> getExpensesByDateRange({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      final Database db = await _database.database;
+      final List<Map<String, dynamic>> rows = await db.query(
+        AppDatabase.expensesTable,
+        where: 'transaction_date >= ? AND transaction_date <= ?',
+        whereArgs: [start.toIso8601String(), end.toIso8601String()],
+        orderBy: 'transaction_date DESC',
       );
       return rows.map(ExpenseModel.fromMap).toList();
     } catch (e) {

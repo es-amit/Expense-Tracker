@@ -10,13 +10,12 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../domain/entities/expense_entity.dart';
-import '../bloc/expense_bloc.dart';
-import '../bloc/expense_event.dart';
-import '../bloc/expense_state.dart';
+import '../bloc/expense/expense_bloc.dart';
+import '../bloc/expense/expense_event.dart';
+import '../bloc/expense/expense_state.dart';
 import '../widgets/delete_expense_dialog.dart';
 import '../widgets/widget_empty_expenses.dart';
 import '../widgets/widget_expense_card.dart';
-import '../widgets/widget_expense_summary.dart';
 
 /// Home tab — paginated expense list with summary header.
 class ExpenseListPage extends StatefulWidget {
@@ -140,30 +139,23 @@ class _ExpenseListPageState extends State<ExpenseListPage> {
           final isLoading = status == .loading;
           return RefreshIndicator.adaptive(
             onRefresh: () async => _getExpenses(context),
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: WidgetExpenseSummary(expenses: expenses),
-                ),
-                SliverList.builder(
-                  itemCount: expenses.length + (isLoading ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= expenses.length) {
-                      return const Padding(
-                        padding: .symmetric(vertical: AppSpacing.lg),
-                        child: Center(child: WidgetLoader()),
-                      );
-                    }
-                    final expense = expenses[index];
-                    return WidgetExpenseCard(
-                      expense: expense,
-                      onEdit: () => _goToExpenseForm(expense),
-                      onDelete: () => confirmDelete(context, expense.id),
-                    );
-                  },
-                ),
-              ],
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: expenses.length + (isLoading ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= expenses.length) {
+                  return const Padding(
+                    padding: .symmetric(vertical: AppSpacing.lg),
+                    child: Center(child: WidgetLoader()),
+                  );
+                }
+                final expense = expenses[index];
+                return WidgetExpenseCard(
+                  expense: expense,
+                  onEdit: () => _goToExpenseForm(expense),
+                  onDelete: () => confirmDelete(context, expense.id),
+                );
+              },
             ),
           );
         },
