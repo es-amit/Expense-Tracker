@@ -9,6 +9,10 @@ import '../bloc/expense/expense_event.dart';
 void confirmDelete(BuildContext context, String id) {
   showDialog<void>(
     context: context,
+    // `showDialog` defaults to the root navigator, which sits above the
+    // shell's BlocProvider scope. Use the nearest navigator instead so the
+    // dialog can still find ExpenseBloc via context.read.
+    useRootNavigator: false,
     builder: (_) => _DeleteExpenseDialog(id: id),
   );
 }
